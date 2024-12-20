@@ -1,8 +1,10 @@
 package com.blog.app.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -18,30 +20,16 @@ public class Role {
     private Long roleId;
     private String roleName;
 
-    @ManyToMany
-    private List<User> userList;
 
-    public Long getRoleId() {
-        return roleId;
+    @ManyToMany(mappedBy = "roles", fetch=FetchType.EAGER, cascade = { CascadeType.DETACH,  CascadeType.MERGE, CascadeType.REFRESH, CascadeType.PERSIST  })
+    @JsonIgnore
+    List<User> users = new ArrayList<>();
+
+    public void addUser(User user){
+        users.add(user);
     }
 
-    public void setRoleId(Long roleId) {
-        this.roleId = roleId;
-    }
-
-    public String getRoleName() {
-        return roleName;
-    }
-
-    public void setRoleName(String roleName) {
-        this.roleName = roleName;
-    }
-
-    public List<User> getUserList() {
-        return userList;
-    }
-
-    public void setUserList(List<User> userList) {
-        this.userList = userList;
+    public void removeUser(User user){
+        users.remove(user);
     }
 }

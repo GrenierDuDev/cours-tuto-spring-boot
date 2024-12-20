@@ -12,6 +12,8 @@ import java.util.Collection;
 import java.util.List;
 
 @Entity
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class User implements UserDetails {
@@ -22,9 +24,37 @@ public class User implements UserDetails {
     private String username;
     private String password;
 
-    @ManyToMany
-    private List<Role> roleList;
+    @OneToMany
+    private List<Post> postList;
 
+    @ManyToMany(cascade = { CascadeType.DETACH,  CascadeType.MERGE, CascadeType.REFRESH, CascadeType.PERSIST  },  fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "users_roles",
+            joinColumns = @JoinColumn(name = "user_id", referencedColumnName = "userId"),
+            inverseJoinColumns = @JoinColumn(name = "role_id", referencedColumnName = "roleId")
+    )
+    @Column(name = "user_roles")
+    private List<Role> roles = new ArrayList<>();
+
+
+    public void addRole(Role role){
+        if (!roles.contains(role)){
+            roles.add(role);
+            role.addUser(this);
+        }
+    }
+    public void removeRole(Role role){
+        roles.remove(role);
+        role.removeUser(this);
+    }
+    public void addPost(Post post){
+        postList.add(post);
+        post.setUser(this);
+    }
+    public void removePost(Post post){
+        postList.remove(post);
+        post.setUser(null);
+    }
 
     @Override
     public String toString() {
@@ -32,32 +62,14 @@ public class User implements UserDetails {
                 "userId=" + userId +
                 ", username='" + username + '\'' +
                 ", password='" + password + '\'' +
-                ", roleList=" + roleList +
                 '}';
     }
-
-    public void setUserId(Long userId) {
-        this.userId = userId;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
-    public void setRoleList(List<Role> roleList) {
-        this.roleList = roleList;
-    }
-
 
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         List<GrantedAuthority> authorities = new ArrayList<>();
-        this.roleList.forEach(role -> authorities.add(new
+        this.roles.forEach(role -> authorities.add(new
                 SimpleGrantedAuthority(role.getRoleName())));
         return authorities;
     }
