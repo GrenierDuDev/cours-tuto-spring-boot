@@ -29,6 +29,16 @@ public class UserController {
     @Autowired
     private RoleService roleService;
 
+    @GetMapping("/get")
+    public ResponseEntity<?> getUserByUsername(@RequestParam("username") String username){
+        User user = userService.getUserByUsername(username);
+        if (Objects.isNull(user)){
+            return new ResponseEntity<>("user not found", HttpStatus.OK);
+        }
+        return new ResponseEntity<>(user, HttpStatus.OK);
+    }
+
+
     @PostMapping(value = "/save", produces = "Application/json")
     public ResponseEntity<?> saveUser(@RequestBody UserDto userDto){
 
@@ -55,16 +65,7 @@ public class UserController {
         return new ResponseEntity<>("cannot save the user. something went wrong", HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
-    @GetMapping("/get")
-    public ResponseEntity<?> getUser(@RequestParam("id") Long id){
-        User user;
-        user = userService.getUserById(id);
 
-        if (Objects.isNull(user)){
-            return new ResponseEntity<>("user not found", HttpStatus.OK);
-        }
-        return new ResponseEntity<>(user, HttpStatus.OK);
-    }
 
     @GetMapping("/all")
     public ResponseEntity<?> getAllUser(){
